@@ -1,0 +1,171 @@
+import React, { useState, useEffect } from 'react'; // إضافة useEffect
+import { getUserData, logout } from '../services/AuthService'; // تم التعديل لاستخدام getUserData
+import { useNavigate } from 'react-router-dom';
+import {
+  Calendar, Bed, FileText, LogOut, User as UserIcon, Bell, Settings, Receipt
+} from 'lucide-react';
+
+// استيراد مكونات أقسام المريض
+import PatientAppointments from '../patient-sections/Appointments/PatientAppointments';
+import PatientRoomBooking from '../patient-sections/Rooms/PatientRoomBooking';
+import PatientMedicalFile from '../patient-sections/MedicalFile/PatientMedicalFile';
+import PatientInvoices from '../patient-sections/Invoices/PatientInvoices';
+
+const PatientDashboard = () => {
+  const [user, setUser] = useState(null); // استخدام حالة لتخزين بيانات المستخدم
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState('appointments'); // القسم النشط الافتراضي
+
+  useEffect(() => {
+    // جلب بيانات المستخدم عند تحميل المكون
+    const currentUserData = getUserData(); // استخدام getUserData
+    if (currentUserData) {
+      setUser(currentUserData);
+    } else {
+      // إذا لم يكن هناك مستخدم، أعد التوجيه إلى صفحة تسجيل الدخول
+      navigate('/login');
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login'); // التوجيه إلى صفحة تسجيل الدخول بعد تسجيل الخروج
+  };
+
+  const renderContent = () => {
+    switch (activeSection) {
+      case 'appointments':
+        return <PatientAppointments />;
+      case 'room-booking':
+        return <PatientRoomBooking />;
+      case 'medical-file':
+        return <PatientMedicalFile />;
+      case 'invoices':
+        return <PatientInvoices />;
+      default:
+        return <PatientAppointments />;
+    }
+  };
+
+  if (!user) {
+    // يمكنك عرض شاشة تحميل أو لا شيء حتى يتم تحميل بيانات المستخدم
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <div className="text-blue-600 text-xl">جاري تحميل لوحة التحكم...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-100 paddingTop">
+      {/* Sidebar */}
+      <aside className="w-64 bg-blue-800 text-white flex flex-col p-4 shadow-lg fixed h-full right-0"> {/* fixed right-0 for RTL sidebar */}
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold">مستشفى الدكتور</h1>
+          <h2 className="text-xl">فرزات أيوب الجامعي</h2>
+          <div className="mt-4">
+            <img
+              src="https://placehold.co/80x80/E0E7FF/0000FF?text=Patient"
+              alt="Patient Avatar"
+              className="w-20 h-20 rounded-full border-2 border-blue-500 mx-auto mb-2 object-cover"
+            />
+            <p className="text-lg font-semibold">{user ? user.name : 'المريض'}</p>
+            <p className="text-sm text-blue-200">{user ? user.email : ''}</p>
+          </div>
+        </div>
+
+        <nav className="flex-grow">
+          <ul className="space-y-2">
+            <li>
+              <button
+                onClick={() => setActiveSection('appointments')}
+                className={`w-full text-right flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 ${
+                  activeSection === 'appointments' ? 'bg-blue-700' : ''
+                }`}
+              >
+                <Calendar size={20} className="ml-3" />
+                مواعيدي
+              </button>
+            </li>
+            {/* <li>
+              <button
+                onClick={() => setActiveSection('room-booking')}
+                className={`w-full text-right flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 ${
+                  activeSection === 'room-booking' ? 'bg-blue-700' : ''
+                }`}
+              >
+                <Bed size={20} className="ml-3" />
+                حجز غرفة
+              </button>
+            </li> */}
+            <li>
+              <button
+                onClick={() => setActiveSection('medical-file')}
+                className={`w-full text-right flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 ${
+                  activeSection === 'medical-file' ? 'bg-blue-700' : ''
+                }`}
+              >
+                <FileText size={20} className="ml-3" />
+                ملفي الطبي
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => setActiveSection('invoices')}
+                className={`w-full text-right flex items-center p-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 ${
+                  activeSection === 'invoices' ? 'bg-blue-700' : ''
+                }`}
+              >
+                <Receipt size={20} className="ml-3" />
+                فواتيري
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div className="mt-auto"> {/* Push logout to bottom */}
+          <button
+            onClick={handleLogout}
+            className="w-full text-right flex items-center p-3 rounded-lg bg-red-600 hover:bg-red-700 transition-colors duration-200"
+          >
+            <LogOut size={20} className="ml-3" />
+            خروج
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-grow p-8 mr-64"> {/* mr-64 to offset fixed sidebar */}
+        {/* Top Bar (يمكن تخصيصه أكثر للمريض) */}
+        <div className="bg-white p-4 rounded-lg shadow-md mb-8 flex justify-between items-center text-right">
+          <h2 className="text-xl font-semibold text-blue-800">
+            {activeSection === 'appointments' && 'مواعيدي'}
+            {activeSection === 'room-booking' && 'حجز الغرف'}
+            {activeSection === 'medical-file' && 'ملفي الطبي'}
+            {activeSection === 'invoices' && 'فواتيري'}
+          </h2>
+          <div className="flex items-center space-x-4 space-x-reverse">
+            <span className="text-gray-700 font-medium">{user ? user.name : 'المريض'}</span>
+            <img
+              src="https://placehold.co/40x40/E0E7FF/0000FF?text=User"
+              alt="User Avatar"
+              className="w-10 h-10 rounded-full border-2 border-blue-500"
+            />
+            {/* أيقونة الجرس للإشعارات */}
+            <div className="relative">
+              <Bell size={24} className="text-gray-600" />
+              <span className="absolute top-0 right-0 block h-2 w-2 rounded-full ring-2 ring-white bg-red-500"></span>
+            </div>
+            {/* أيقونة الإعدادات */}
+            <Settings size={24} className="text-gray-600" />
+          </div>
+        </div>
+
+        {/* Content based on activeSection */}
+        {renderContent()}
+      </main>
+    </div>
+  );
+};
+
+export default PatientDashboard;

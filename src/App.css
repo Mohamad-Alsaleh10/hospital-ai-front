@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+
+html , body{
+    scroll-behavior: smooth;
+    direction:rtl;
+}
+
+
+.paddingTop{
+    padding-top: 5%;
+}
+
+iframe{
+    width:100% !important
+}
